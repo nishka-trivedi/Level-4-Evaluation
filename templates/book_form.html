@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Book — My Books{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+
+        <div class="d-flex align-items-center mb-3 gap-3">
+            <a href="{{ url_for('books') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+            <h1 class="page-title mb-0">{{ action }} Book</h1>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-{% if action=='Add' %}plus-circle{% else %}pencil{% endif %} me-2"></i>
+                {{ action }} Book Details
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-7">
+                            <label class="form-label" for="title">
+                                Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                value="{{ book.title if book else '' }}" placeholder="Book title" required>
+                        </div>
+                        <div class="col-12 col-sm-5">
+                            <label class="form-label" for="year">Publication Year</label>
+                            <input type="number" class="form-control" id="year" name="year"
+                                value="{{ book.year if book else '' }}" placeholder="e.g. 1984" min="1000" max="2099">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="author">
+                            Author <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="author" name="author"
+                            value="{{ book.author if book else '' }}" placeholder="Author name" required>
+                    </div>
+
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="genre">Genre</label>
+                            <input type="text" class="form-control" id="genre" name="genre"
+                                value="{{ book.genre if book else '' }}" placeholder="Fiction, Science, History…"
+                                list="genre-list">
+                            <datalist id="genre-list">
+                                {% for g in ['Fiction','Non-Fiction','Science Fiction','Fantasy','Mystery','Thriller',
+                                'Romance','Biography','History','Science','Philosophy','Poetry','Self-Help',
+                                'Business','Technology','Children','Graphic Novel'] %}
+                                <option value="{{ g }}">
+                                    {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="isbn">ISBN</label>
+                            <input type="text" class="form-control" id="isbn" name="isbn"
+                                value="{{ book.isbn if book else '' }}" placeholder="978-…">
+                        </div>
+                    </div>
+
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label" for="status">Reading Status</label>
+                            <select class="form-select" id="status" name="status">
+                                {% for s in ['Wishlist','Reading','Read','DNF'] %}
+                                <option value="{{ s }}" {% if book and book.status==s %}selected{% elif not book and
+                                    s=='Wishlist' %}selected{% endif %}>
+                                    {{ s }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label">Rating</label>
+                            <div class="d-flex gap-2 align-items-center mt-1" id="star-picker">
+                                {% for i in range(1, 6) %}
+                                <input type="radio" class="d-none" name="rating" id="star{{ i }}" value="{{ i }}" {% if
+                                    book and book.rating==i %}checked{% endif %}>
+                                <label for="star{{ i }}" class="star-btn" data-val="{{ i }}"
+                                    style="cursor:pointer;font-size:1.6rem;color:var(--aged);transition:color .15s;">
+                                    <i class="bi bi-star-fill"></i>
+                                </label>
+                                {% endfor %}
+                                <input type="radio" name="rating" id="star0" value="0" {% if not book or not book.rating
+                                    %}checked{% endif %}>
+                                <label for="star0" class="ms-1 text-muted"
+                                    style="cursor:pointer;font-size:.85rem;font-family:'JetBrains Mono',monospace;">
+                                    Clear
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label" for="cover_url">Cover Image URL</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-image"></i></span>
+                            <input type="url" class="form-control" id="cover_url" name="cover_url"
+                                value="{{ book.cover_url if book else '' }}" placeholder="https://…"
+                                oninput="previewCover(this.value)">
+                        </div>
+                        <div class="mt-2" id="cover-preview-wrap" style="display:none;">
+                            <img id="cover-preview" src="" alt="Cover preview"
+                                style="max-height:120px;border-radius:3px;box-shadow:2px 2px 8px var(--shadow);">
+                        </div>
+                    </div>
+
+
+                    <div class="mb-4">
+                        <label class="form-label" for="notes">Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"
+                            placeholder="Your thoughts, quotes, reminders…">{{ book.notes if book else '' }}</textarea>
+                    </div>
+
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i
+                                class="bi bi-{% if action=='Add' %}plus-circle{% else %}check-circle{% endif %} me-1"></i>
+                            {{ action }} Book
+                        </button>
+                        <a href="{{ url_for('books') }}" class="btn btn-outline-primary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+    const stars = document.querySelectorAll('.star-btn');
+    function refreshStars() {
+        const checked = document.querySelector('input[name="rating"]:checked');
+        const val = checked ? parseInt(checked.value) : 0;
+        stars.forEach(s => {
+            s.style.color = parseInt(s.dataset.val) <= val ? 'var(--gold)' : 'var(--aged)';
+        });
+    }
+    stars.forEach(s => {
+        s.addEventListener('click', () => { refreshStars(); });
+        s.addEventListener('mouseover', () => {
+            stars.forEach(x => { x.style.color = parseInt(x.dataset.val) <= parseInt(s.dataset.val) ? 'var(--gold-lt)' : 'var(--aged)'; });
+        });
+        s.addEventListener('mouseout', refreshStars);
+    });
+    document.getElementById('star0').addEventListener('change', refreshStars);
+    refreshStars();
+
+
+    function previewCover(url) {
+        const wrap = document.getElementById('cover-preview-wrap');
+        const img = document.getElementById('cover-preview');
+        if (url) {
+            img.src = url;
+            wrap.style.display = 'block';
+            img.onerror = () => { wrap.style.display = 'none'; };
+            img.onload = () => { wrap.style.display = 'block'; };
+        } else {
+            wrap.style.display = 'none';
+        }
+    }
+
+    const existingUrl = document.getElementById('cover_url').value;
+    if (existingUrl) previewCover(existingUrl);
+</script>
+{% endblock %}

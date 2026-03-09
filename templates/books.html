@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}My Library — My Books{% endblock %}
+
+{% macro star_rating(n) %}
+<span class="stars">
+    {% for i in range(1, 6) %}
+    {% if i <= n %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star empty"></i>{% endif %}
+        {% endfor %}
+</span>
+{% endmacro %}
+
+{% block content %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-sm-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total }}</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.read }}</div>
+            <div class="stat-label">Read</div>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.reading }}</div>
+            <div class="stat-label">Reading</div>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.wishlist }}</div>
+            <div class="stat-label">Wishlist</div>
+        </div>
+    </div>
+</div>
+
+
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <form method="GET" action="{{ url_for('books') }}" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Title or author…">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label mb-1">Filter by Status</label>
+                <select class="form-select" name="status">
+                    <option value="" {% if not status %}selected{% endif %}>All Statuses</option>
+                    {% for s in ['Read','Reading','Wishlist','DNF'] %}
+                    <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label mb-1">Sort By</label>
+                <select class="form-select" name="sort">
+                    {% for val, label in [('title','Title'),('author','Author'),('year','Year'),('added','Date
+                    Added'),('rating','Rating')] %}
+                    <option value="{{ val }}" {% if sort==val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                    <i class="bi bi-funnel me-1"></i>Apply
+                </button>
+                {% if query or status %}
+                <a href="{{ url_for('books') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="page-title mb-0">
+        {% if query %}
+        Search results for "<em>{{ query }}</em>"
+        {% elif status %}
+        {{ status }} Books
+        {% else %}
+        My Library
+        {% endif %}
+        <small class="fs-6 text-muted ms-2">({{ books|length }} books)</small>
+    </h1>
+    <a href="{{ url_for('add_book') }}" class="btn btn-success">
+        <i class="bi bi-plus-lg me-1"></i>Add Book
+    </a>
+</div>
+
+{% if books %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:50px"></th>
+                    <th>Title</th>
+                    <th class="d-none d-sm-table-cell">Author</th>
+                    <th class="d-none d-md-table-cell">Genre</th>
+                    <th class="d-none d-md-table-cell">Year</th>
+                    <th>Status</th>
+                    <th class="d-none d-sm-table-cell">Rating</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>
+                        {% if book.cover_url %}
+                        <img src="{{ book.cover_url }}" class="cover-thumb" alt="Cover">
+                        {% else %}
+                        <div class="cover-placeholder"><i class="bi bi-book"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('view_book', book_id=book._id) }}"
+                            style="color:var(--ink);text-decoration:none;font-weight:600;font-family:'Playfair Display',serif;">
+                            {{ book.title }}
+                        </a>
+                        {% if book.isbn %}
+                        <br><small class="text-muted"
+                            style="font-family:'JetBrains Mono',monospace;font-size:.72rem;">ISBN {{ book.isbn
+                            }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="d-none d-sm-table-cell">{{ book.author }}</td>
+                    <td class="d-none d-md-table-cell">
+                        {% if book.genre %}<span class="text-muted">{{ book.genre }}</span>{% else %}—{% endif %}
+                    </td>
+                    <td class="d-none d-md-table-cell">
+                        {% if book.year %}{{ book.year }}{% else %}—{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-status status-{{ book.status|replace(' ','') }}">
+                            {{ book.status }}
+                        </span>
+                    </td>
+                    <td class="d-none d-sm-table-cell">
+                        {% if book.rating and book.rating > 0 %}
+                        {{ star_rating(book.rating) }}
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('view_book', book_id=book._id) }}" class="btn btn-outline-primary"
+                                title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('edit_book', book_id=book._id) }}" class="btn btn-warning" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-danger" title="Delete" data-bs-toggle="modal"
+                                data-bs-target="#delModal{{ loop.index }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+
+
+                        <div class="modal fade" id="delModal{{ loop.index }}" tabindex="-1">
+                            <div class="modal-dialog modal-sm modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header" style="background:var(--ink);color:var(--gold);">
+                                        <h5 class="modal-title" style="font-family:'Playfair Display',serif;">Remove
+                                            Book</h5>
+                                        <button type="button" class="btn-close btn-close-white"
+                                            data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body" style="font-family:'Crimson Text',serif;">
+                                        Remove <strong>{{ book.title }}</strong> from your library?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                            data-bs-dismiss="modal">Cancel</button>
+                                        <form method="POST" action="{{ url_for('delete_book', book_id=book._id) }}"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="bi bi-trash me-1"></i>Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-journal-x" style="font-size:3.5rem;color:var(--aged);"></i>
+        <h4 class="mt-3" style="font-family:'Playfair Display',serif;color:var(--leather);">
+            {% if query %}No books match "{{ query }}"{% else %}Your library is empty{% endif %}
+        </h4>
+        <p class="text-muted">
+            {% if query %}
+            Try a different search term or <a href="{{ url_for('books') }}">clear the filter</a>.
+            {% else %}
+            Start building your collection by adding your first book.
+            {% endif %}
+        </p>
+        {% if not query %}
+        <a href="{{ url_for('add_book') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-lg me-1"></i>Add Your First Book
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Books{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --dark-blue: #1e3a5f;
+            --mid-blue: #2e6da4;
+            --light-blue: #5ba4d4;
+            --pale-blue: #ddeeff;
+            --bg: #f0f6fc;
+            --white: #ffffff;
+            --text: #1a2a3a;
+            --muted: #6a8aaa;
+            --border: #c5daf0;
+            --shadow: rgba(30, 58, 95, .10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: .97rem;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--dark-blue) !important;
+            padding: .7rem 1.5rem;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .navbar-brand {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff !important;
+        }
+
+        .navbar-brand i {
+            color: var(--light-blue);
+        }
+
+        .nav-link {
+            color: #b8d4ee !important;
+            font-size: .95rem;
+            transition: color .15s;
+        }
+
+        .nav-link:hover {
+            color: #fff !important;
+        }
+
+        .nav-link.active {
+            color: #fff !important;
+            background: rgba(255, 255, 255, .1);
+            border-radius: 6px;
+        }
+
+        .navbar-toggler {
+            border-color: var(--light-blue) !important;
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--white);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .card-header {
+            background: var(--mid-blue);
+            color: #fff;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 10px 10px 0 0 !important;
+            padding: .75rem 1.2rem;
+            border-bottom: none;
+        }
+
+        .btn-primary {
+            background: var(--mid-blue);
+            border-color: var(--mid-blue);
+            color: #fff;
+            font-weight: 500;
+            border-radius: 7px;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-blue);
+            border-color: var(--dark-blue);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--mid-blue);
+            color: var(--mid-blue);
+            border-radius: 7px;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--mid-blue);
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #f0a500;
+            border-color: #f0a500;
+            color: #fff;
+            border-radius: 7px;
+        }
+
+        .btn-warning:hover {
+            background: #d49000;
+            border-color: #d49000;
+            color: #fff;
+        }
+
+        .btn-danger {
+            border-radius: 7px;
+        }
+
+        .btn-success {
+            background: #2e8b57;
+            border-color: #2e8b57;
+            border-radius: 7px;
+        }
+
+        .btn-success:hover {
+            background: #236b43;
+            border-color: #236b43;
+        }
+
+        .btn-sm {
+            font-size: .83rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--text);
+            font-size: .95rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--mid-blue);
+            box-shadow: 0 0 0 3px rgba(46, 109, 164, .15);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-blue);
+            font-size: .9rem;
+        }
+
+        .input-group-text {
+            background: var(--pale-blue);
+            border-color: var(--border);
+            color: var(--mid-blue);
+        }
+
+        .table {
+            font-size: .95rem;
+        }
+
+        .table thead th {
+            background: var(--dark-blue);
+            color: #b8d4ee;
+            font-weight: 600;
+            font-size: .82rem;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            border: none;
+            padding: .75rem 1rem;
+        }
+
+        .table tbody tr:hover {
+            background: var(--pale-blue) !important;
+        }
+
+        .table tbody td {
+            border-color: var(--border);
+            vertical-align: middle;
+            padding: .65rem 1rem;
+        }
+
+        .badge-status {
+            font-size: .74rem;
+            font-weight: 600;
+            padding: .3em .7em;
+            border-radius: 20px;
+        }
+
+        .status-Read {
+            background: #d1f0e0;
+            color: #1a6b3a;
+        }
+
+        .status-Reading {
+            background: #fff0c2;
+            color: #7a5000;
+        }
+
+        .status-Wishlist {
+            background: var(--pale-blue);
+            color: var(--dark-blue);
+        }
+
+        .status-DNF {
+            background: #fde0e0;
+            color: #8b1a1a;
+        }
+
+        .stars {
+            color: #f0a500;
+        }
+
+        .stat-card {
+            background: var(--dark-blue);
+            color: #fff;
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            text-align: center;
+        }
+
+        .stat-card .stat-number {
+            font-family: 'Nunito', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--light-blue);
+        }
+
+        .stat-card .stat-label {
+            font-size: .78rem;
+            font-weight: 500;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: #9ab8d4;
+            margin-top: .2rem;
+        }
+
+        .page-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 1.2rem;
+        }
+
+        .auth-wrap {
+            max-width: 420px;
+            margin: 6vh auto;
+        }
+
+        .auth-icon {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-icon i {
+            font-size: 2.8rem;
+            color: var(--mid-blue);
+        }
+
+        .auth-icon p {
+            color: var(--muted);
+            margin-top: .3rem;
+            font-size: .92rem;
+        }
+
+        .cover-thumb {
+            width: 40px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 1px 1px 5px var(--shadow);
+        }
+
+        .cover-placeholder {
+            width: 40px;
+            height: 56px;
+            background: var(--pale-blue);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-blue);
+            font-size: 1.2rem;
+        }
+
+        .divider {
+            border-color: var(--border);
+            margin: 1.2rem 0;
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: .95rem;
+        }
+
+        @media (max-width: 576px) {
+            .stat-card .stat-number {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    {% if session.user_id %}
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('books') }}">
+                <i class="bi bi-book-half me-1"></i> My Books
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint=='books' %}active{% endif %}"
+                            href="{{ url_for('books') }}">
+                            <i class="bi bi-collection me-1"></i>Library
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint=='add_book' %}active{% endif %}"
+                            href="{{ url_for('add_book') }}">
+                            <i class="bi bi-plus-circle me-1"></i>Add Book
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <span style="color:#9ab8d4;font-size:.88rem;">
+                            <i class="bi bi-person-circle me-1"></i>{{ session.username }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container-fluid py-4 px-3 px-md-4" style="max-width:1200px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

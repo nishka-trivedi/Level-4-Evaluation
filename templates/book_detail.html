@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} — My Books{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+
+        <div class="d-flex align-items-center mb-3 gap-3">
+            <a href="{{ url_for('books') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span style="font-size:1.2rem;"><i class="bi bi-book me-2"></i>Book Details</span>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('edit_book', book_id=book._id) }}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#delModal">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    {% if book.cover_url %}
+                    <div class="col-12 col-sm-auto text-center">
+                        <img src="{{ book.cover_url }}" alt="{{ book.title }}"
+                            style="max-height:200px;border-radius:4px;box-shadow:4px 4px 16px var(--shadow);">
+                    </div>
+                    {% endif %}
+
+
+                    <div class="col">
+                        <h2 style="font-family:'Playfair Display',serif;color:var(--ink);">{{ book.title }}</h2>
+                        <p style="font-size:1.15rem;color:var(--leather);">by <strong>{{ book.author }}</strong></p>
+
+                        <div class="row g-2 mb-3">
+                            {% if book.year %}
+                            <div class="col-auto">
+                                <span class="badge bg-secondary"
+                                    style="font-family:'JetBrains Mono',monospace;font-size:.78rem;">{{ book.year
+                                    }}</span>
+                            </div>
+                            {% endif %}
+                            {% if book.genre %}
+                            <div class="col-auto">
+                                <span class="badge"
+                                    style="background:var(--aged);color:var(--leather);font-family:'Crimson Text',serif;font-size:.88rem;">{{
+                                    book.genre }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="col-auto">
+                                <span class="badge-status status-{{ book.status }}">{{ book.status }}</span>
+                            </div>
+                        </div>
+
+                        {% if book.rating and book.rating > 0 %}
+                        <div class="mb-2">
+                            <span class="stars" style="font-size:1.3rem;">
+                                {% for i in range(1,6) %}
+                                {% if i <= book.rating %} <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                    <i class="bi bi-star" style="color:var(--aged);"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                            </span>
+                            <small class="text-muted ms-1" style="font-family:'JetBrains Mono',monospace;">{{
+                                book.rating }}/5</small>
+                        </div>
+                        {% endif %}
+
+                        {% if book.isbn %}
+                        <p class="mb-1">
+                            <span class="text-muted"
+                                style="font-family:'JetBrains Mono',monospace;font-size:.8rem;">ISBN:</span>
+                            <span style="font-family:'JetBrains Mono',monospace;font-size:.88rem;">{{ book.isbn
+                                }}</span>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if book.notes %}
+                <hr class="divider">
+                <h6 style="font-family:'Playfair Display',serif;color:var(--leather);">
+                    <i class="bi bi-journal-text me-1"></i>Notes
+                </h6>
+                <p style="white-space:pre-wrap;line-height:1.7;">{{ book.notes }}</p>
+                {% endif %}
+
+                <hr class="divider">
+                <div class="d-flex gap-4 flex-wrap">
+                    <small class="text-muted" style="font-family:'JetBrains Mono',monospace;font-size:.74rem;">
+                        <i class="bi bi-calendar-plus me-1"></i>
+                        Added {{ book.added_at.strftime('%b %d, %Y') if book.added_at else '—' }}
+                    </small>
+                    <small class="text-muted" style="font-family:'JetBrains Mono',monospace;font-size:.74rem;">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        Updated {{ book.updated_at.strftime('%b %d, %Y') if book.updated_at else '—' }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal fade" id="delModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background:var(--ink);color:var(--gold);">
+                <h5 class="modal-title" style="font-family:'Playfair Display',serif;">Remove Book</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="font-family:'Crimson Text',serif;">
+                Remove <strong>{{ book.title }}</strong> from your library? This cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('delete_book', book_id=book._id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i>Remove
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
